@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hospital Pro - Login</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="page-index">
+<div class="login-card">
+  <div class="login-header">
+    <div class="css-inline-d9d5da31fb">🏥</div>
+    <h2>Hospital Pro</h2>
+    <p>Acesse com suas credenciais do setor</p>
+  </div>
+
+  <div id="msgErro" class="error-msg"></div>
+
+  <form onsubmit="login(event)">
+    <div class="form-group">
+      <label for="usuario">Usuário / Login</label>
+      <input id="usuario" placeholder="Ex: admin, medico, triagem..." required autofocus>
+    </div>
+
+    <div class="form-group">
+      <label for="senha">Senha</label>
+      <input id="senha" type="password" placeholder="Sua senha de acesso" required>
+    </div>
+
+    <button type="submit" class="btn-submit" id="btnEntrar">Entrar no Sistema</button>
+  </form>
+
+  <div class="quick-links">
+    <span class="css-inline-6304c2a277">Acesso Rápido de Gestão:</span>
+    <a href="admin.html">Painel Admin</a> •
+    <a href="tv.html" target="_blank">Painel TV</a>
+  </div>
+</div>
+
+<script>
+function login(e) {
+  if (e) e.preventDefault();
+  const erroDiv = document.getElementById("msgErro");
+  const btn = document.getElementById("btnEntrar");
+  erroDiv.style.display = "none";
+  btn.disabled = true;
+  btn.innerText = "Verificando...";
+
+  fetch("/login", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      usuario: document.getElementById("usuario").value.trim(),
+      senha: document.getElementById("senha").value
+    })
+  })
+  .then(async r => {
+    const data = await r.json();
+    if (!r.ok || data.erro) {
+      throw new Error(data.erro || "Credenciais inválidas");
+    }
+    return data;
+  })
+  .then(data => {
+    // Salva sessão local para identificação
+    localStorage.setItem("hospital_user", JSON.stringify(data));
+
+    const rotas = {
+      admin: "admin.html",
+      atendimento: "atendimento.html",
+      triagem: "triagem.html",
+      medico: "medico.html",
+      medicacoes: "medicacoes.html",
+      almoxarifado: "almoxarifado.html",
+      tv: "tv.html"
+    };
+
+    if (rotas[data.tipo]) {
+      location.href = rotas[data.tipo];
+    } else {
+      location.href = data.tipo + ".html";
+    }
+  })
+  .catch(err => {
+    erroDiv.innerText = err.message || "Usuário ou senha inválidos!";
+    erroDiv.style.display = "block";
+  })
+  .finally(() => {
+    btn.disabled = false;
+    btn.innerText = "Entrar no Sistema";
+  });
+}
+
+// Atalho secreto: Ctrl + Alt + A redireciona para admin2.html
+window.addEventListener("keydown", function(e) {
+  if (e.ctrlKey && e.altKey && (e.key === "a" || e.key === "A")) {
+    e.preventDefault();
+    window.location.href = "admin2.html";
+  }
+});
+</script>
+</body>
+</html>
